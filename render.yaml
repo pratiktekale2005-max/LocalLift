@@ -1,6 +1,18 @@
-# Render Blueprint — LocalLift Backend API (Staging-first)
+# Render Blueprint — LocalLift Backend API (Staging — Free Plan)
 # Review region, plan, and secrets before applying in Render Dashboard.
 # NEVER commit secret values here; set sync: false variables in Render UI.
+#
+# Database migrations on Render Free plan:
+#   Render restricts `preDeployCommand` to paid plans (Starter and above).
+#   Run Alembic migrations + idempotent seeds explicitly against Neon PostgreSQL
+#   before deploying new schema changes (see docs/postgresql-deployment.md):
+#     cd backend
+#     alembic upgrade head
+#     python -m app.scripts.seed_categories
+#     python -m app.scripts.seed_festivals
+#     python -m app.scripts.seed_plans
+#   Do NOT add migrations to `startCommand` (Free services spin down after 15 min
+#   of inactivity, causing cold-start delays on every wake-up).
 
 services:
   - type: web
@@ -8,11 +20,10 @@ services:
     runtime: python
     rootDir: backend
     region: singapore
-    plan: starter
+    plan: free
     branch: staging
-    autoDeploy: false
+    autoDeployTrigger: "off"
     buildCommand: pip install -r requirements.txt
-    preDeployCommand: alembic upgrade head && python -m app.scripts.seed_categories && python -m app.scripts.seed_festivals && python -m app.scripts.seed_plans
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/v1/health
     envVars:

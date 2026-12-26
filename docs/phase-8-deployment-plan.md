@@ -23,9 +23,9 @@ flowchart LR
 | Component | Provider | Recommended Tier (Staging) | Recommended Tier (Production) | Pricing Source Note |
 | --- | --- | --- | --- | --- |
 | **Frontend** | Vercel | Hobby ($0/mo, non-commercial testing only) | Pro ($20/seat/mo, includes $20 usage credit, 1 TB transfer) | Verified via Vercel pricing summaries |
-| **Backend API** | Render | Starter Web Service ($7/mo, 512 MB RAM, Singapore — no spin-down) | Starter ($7/mo) or Standard ($25/mo, 2 GB RAM) as traffic grows | Verified via Render pricing (Free tier spins down after 15 min) |
-| **PostgreSQL** | Neon (or Render Postgres) | Neon Free ($0/mo, 100 CU-hr/mo/project, scale-to-zero) | Render Postgres Basic ($6/mo, 256 MB RAM) or Neon Launch ($0.106/CU-hr + $0.35/GB-mo) | Verified via Neon & Render pricing (Render Free DB expires in 30 days) |
-| **Estimated Monthly Total** | — | **~$7/mo** (Render Starter + free staging Vercel/Neon) | **~$33–$50/mo** (Vercel Pro + Render Starter/Std + managed Postgres) | Excludes domain, AI API usage, SMTP, Cloudinary, and Razorpay transaction fees |
+| **Backend API** | Render | Free Web Service ($0/mo, 512 MB RAM, Singapore — spins down after 15 min idle, no `preDeployCommand`) | Starter ($7/mo) or Standard ($25/mo, 2 GB RAM) as traffic grows | Verified via Render pricing (`preDeployCommand` requires paid plan) |
+| **PostgreSQL** | Neon PostgreSQL | Neon Free ($0/mo, 100 CU-hr/mo/project, scale-to-zero) | Neon Launch ($0.106/CU-hr + $0.35/GB-mo) | Verified via Neon pricing |
+| **Estimated Monthly Total** | — | **$0/mo** (Render Free + Vercel Hobby + Neon Free for non-commercial staging tests) | **~$33–$50/mo** (Vercel Pro + Render Starter/Std + managed Postgres) | Excludes domain, AI API usage, SMTP, Cloudinary, and Razorpay transaction fees |
 
 ## 3. Infrastructure Requirements & Credentials Needed
 1. GitHub repository (private) — push only after user approval.
