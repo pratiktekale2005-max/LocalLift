@@ -5,9 +5,15 @@
 ---
 
 ## 1. Driver & Connection Hardening (Completed in Phase 8)
-- `backend/app/core/database.py` now includes `normalize_database_url()`: automatically rewrites legacy `postgres://` and `postgresql://` provider URLs to `postgresql+psycopg://` (matching `psycopg[binary]>=3.2.0`).
+- `backend/app/core/database.py` includes `normalize_database_url()`: automatically rewrites legacy `postgres://` and `postgresql://` provider URLs (including Neon default URLs) to `postgresql+psycopg://` (matching `psycopg[binary]>=3.2.0`).
+- `backend/migrations/env.py` now also normalizes `DATABASE_URL` and passes it directly to `create_engine()` (avoiding `configparser` `%`-interpolation crashes on special characters in Neon passwords).
 - PostgreSQL pool defaults configured: `pool_pre_ping=True`, `pool_size=5`, `max_overflow=10`, `pool_recycle=1800`, `pool_timeout=30`, `connect_timeout=10`.
 - Always append `?sslmode=require` to managed PostgreSQL URLs.
+
+### Render Free-Plan Migration Strategy (Staging)
+- Render restricts `preDeployCommand` to **paid compute plans (Starter and above)**, so `preDeployCommand` is removed from the staging `free` Blueprint in `render.yaml`.
+- Do **not** run Alembic inside `startCommand` (Free services spin down after 15 min of inactivity, triggering migrations on every cold start) and avoid coupling `buildCommand` to live DB mutations (fails if `DATABASE_URL` is not yet entered or during rollback builds).
+- **Recommended staging workflow:** Run `alembic upgrade head` and the three idempotent seed scripts explicitly against **Neon PostgreSQL** before triggering a Render deploy (from your local machine or a future manual `workflow_dispatch` GitHub Action). When moving back to a paid Starter plan in production, re-enable `preDeployCommand`.
 
 ## 2. Provisioning & Initial Setup (Staging First)
 1. Provision a **separate staging** PostgreSQL 16+ database (e.g., Neon Free or Render Basic). Never reuse production databases for staging.
